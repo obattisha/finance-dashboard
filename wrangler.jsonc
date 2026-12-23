@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "finance-dashboard",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-09-01",
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
+  // No database_id on purpose: Cloudflare creates the database on the first deploy and keeps it linked.
+  "d1_databases": [{ "binding": "DB" }],
+  "ai": { "binding": "AI" },
+  "triggers": {
+    "crons": [
+      "15 */2 * * *",        // banks and cards, every 2 hours
+      "*/30 13-21 * * 1-5"   // prices, every 30 minutes around US market hours (UTC)
+    ]
+  },
+  "keep_vars": true,         // don't wipe settings added in the Cloudflare dashboard
+  "observability": { "enabled": true }
+}

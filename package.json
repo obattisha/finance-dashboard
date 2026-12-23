@@ -1,0 +1,43 @@
+{
+  "name": "finance-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A private net worth, spending and investments dashboard that runs on your own Cloudflare account.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "demo": "node scripts/demo.mjs",
+    "test": "node --test test/smoke.test.mjs",
+    "deploy": "wrangler deploy"
+  },
+  "cloudflare": {
+    "bindings": {
+      "DB": {
+        "description": "The database that holds your accounts and transactions. Leave the default."
+      },
+      "DASH_PASSWORD": {
+        "description": "The password you'll use to sign in. At least 12 characters. Make it long and unique: it protects all your financial data."
+      },
+      "ENC_KEY": {
+        "description": "Encrypts your bank connections. Use a random string of at least 32 characters from a password manager, and **save a copy**. If you lose it, you have to link every bank again."
+      },
+      "PLAID_CLIENT_ID": {
+        "description": "From the [Plaid dashboard](https://dashboard.plaid.com/developers/keys)."
+      },
+      "PLAID_SECRET": {
+        "description": "The **Production** secret from the [Plaid dashboard](https://dashboard.plaid.com/developers/keys), not the Sandbox one."
+      },
+      "TIINGO_KEY": {
+        "description": "Your API token from [Tiingo](https://www.tiingo.com/account/api/token), used for stock, fund and crypto prices."
+      }
+    }
+  },
+  "devDependencies": {
+    "miniflare": "^5.20261217.1",
+    "wrangler": "^4.177.0"
+  }
+}

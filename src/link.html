@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Link Account</title>
+<script src="https://cdn.plaid.com/link/v2/stable/link-initialize.js"></script>
+<style>
+:root{--bg:#f5f5f3;--card:#fff;--ink:#151515;--muted:#6b6b66;--line:#e7e5e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1010;--card:#18191a;--ink:#ededea;--muted:#9a9993;--line:#2a2b2c}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:24px 16px}
+.c{max-width:520px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+h1{font-size:19px;margin:0 0 6px}p{color:var(--muted);font-size:14px}
+button{font:inherit;font-weight:600;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--ink);color:var(--card);cursor:pointer;margin:6px 6px 0 0}
+#s{margin-top:14px;font-size:14px}a{color:inherit}
+</style></head><body><div class="c">
+<h1 id="h">Link an account</h1>
+<p id="d">Brokerages use Plaid Investments. Banks and credit cards use Plaid Transactions. You sign in on Plaid's own screen; this site only receives a token, never your password.</p>
+<div id="btns"><button data-k="invest">Link a brokerage</button><button data-k="bank">Link a bank or credit card</button></div>
+<div id="s"></div><p><a href="/">← Back to dashboard</a></p></div>
+<script>
+const S=document.getElementById("s"),qs=new URLSearchParams(location.search),relink=qs.get("relink"),upd=relink?null:qs.get("item");
+async function post(u,b){const r=await fetch(u,{method:"POST",headers:{"content-type":"application/json","x-fs":"1"},body:JSON.stringify(b)});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j;}
+async function start(kind){
+  S.textContent="Opening Plaid…";
+  try{
+    const lt=await post("/api/plaid/link-token",{kind,item_id:upd,consent:qs.get("consent"),relink});const link_token=lt.link_token;kind=lt.kind||kind;
+    Plaid.create({token:link_token,
+      onSuccess:async(pt,meta)=>{S.textContent="Linked. Importing data, this can take up to a minute…";
+        try{const r=await post("/api/plaid/exchange",{public_token:pt,kind,item_id:upd,replace_item_id:relink,institution:meta.institution&&meta.institution.name});
+          if(relink)history.replaceState(null,"","/link");if(r.error)S.textContent="Linked, but the first import failed: "+r.error+". It will retry automatically.";else S.innerHTML="Done. <a href='/'>Open the dashboard</a>";}
+        catch(e){S.textContent="Error: "+e.message;}},
+      onExit:(err)=>{S.textContent=err?("Plaid: "+(err.display_message||err.error_message||err.error_code)):"Closed.";}
+    }).open();
+  }catch(e){S.textContent="Error: "+e.message;}
+}
+if(relink){document.getElementById("h").textContent="Relink for full history";document.getElementById("d").textContent="Sign in to the same institution again. Plaid will pull up to 24 months of transactions, then this replaces the old connection. Pick the same accounts as before.";document.getElementById("btns").innerHTML='<button data-k="">Continue</button>';}
+else if(upd){document.getElementById("h").textContent=qs.get("consent")?"Allow transactions":"Reconnect account";document.getElementById("d").textContent=qs.get("consent")?"Plaid will ask you to also share transactions for this login, so checking-account income and rent show up in the spending view.":"Plaid needs you to sign in again to keep this connection working.";
+  document.getElementById("btns").innerHTML='<button data-k="">Reconnect</button>';}
+document.querySelectorAll("button[data-k]").forEach(b=>b.onclick=()=>start(b.dataset.k));
+if(qs.get("kind"))start(qs.get("kind"));
+</script></body></html>
