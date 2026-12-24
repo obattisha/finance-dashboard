@@ -62,12 +62,14 @@ Private mode swaps dollar amounts for percentages when someone can see your scre
 
 | Service | What it does | Cost |
 |---|---|---|
-| [Cloudflare](https://dash.cloudflare.com/sign-up) | Runs the site, database and AI | **Plan on $5/month** (Workers Paid) |
+| [Cloudflare](https://dash.cloudflare.com/sign-up) | Runs the site, database and AI | Free plan |
 | [Plaid](https://dashboard.plaid.com/signup) | Connects your banks | Free Trial plan, up to 10 logins, US and Canada |
 | [Tiingo](https://www.tiingo.com) | Stock, fund and crypto prices | Free |
 | [Tavily](https://app.tavily.com) (optional) | Looks up merchants the AI doesn't recognize | Free |
 
-Why not Cloudflare's free plan? It allows 10 ms of computing per request, and with a couple of years of real history this uses well over 100 ms. It may work at first, then start failing with "Worker exceeded resource limits". To upgrade, open Workers & Pages, then Plans, in the Cloudflare dashboard.
+So it should cost nothing. The original has run on Cloudflare's free plan without paying.
+
+The free plan does have limits. The database has a daily cap, which you could hit in the first few days while history loads. If you do, it stops updating until midnight UTC, then carries on. This also uses more computing per request than the free plan officially allows. Cloudflare has tolerated that so far, but it isn't guaranteed. If you keep getting "Worker exceeded resource limits", the $5/month Workers Paid plan fixes it.
 
 ## Setup
 
@@ -161,7 +163,8 @@ This is a hobby project, provided as is, and it isn't financial advice. Check im
 |---|---|
 | "Almost there" page | A key is missing or too short. The page says which one |
 | `INVALID_API_KEYS` when linking | You probably used Plaid's Sandbox secret. Copy the Production one |
-| "Worker exceeded resource limits" | Upgrade to Workers Paid, then deploy again |
+| "Worker exceeded resource limits" | Try again later. If it keeps happening, upgrade to Workers Paid ($5/month) and deploy again |
+| An email saying the D1 daily limit was exceeded | Wait. It resets at midnight UTC and your data is safe |
 | No prices | Check `TIINGO_KEY`, then the log at the bottom of Connections |
 | A bank says "Needs sign-in" | Press Reconnect on the Connections tab |
 | A card only goes back 90 days | Some banks limit this. Import older transactions from a CSV on the Connections tab |
