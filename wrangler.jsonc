@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "finance-dashboard",
+  "name": "my-dashboard",
   "main": "src/worker.js",
   "compatibility_date": "2025-09-01",
   "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],

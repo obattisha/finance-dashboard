@@ -131,7 +131,7 @@ Open your new `workers.dev` address on a computer (bank sign-in pop-ups are less
 
 **Changing the app.** This was built by asking Claude for features, and you can do the same:
 - **Claude Code:** open the folder and ask, for example, "read docs/setup-with-ai.md, then add a chart of my savings rate". `npm run demo` and `npm test` use made-up data, so it can check its work without seeing yours. Then run `npm run deploy`.
-- **Claude app:** add Cloudflare's connector (`https://mcp.cloudflare.com/mcp`) and ask Claude to update your `finance-dashboard` Worker. This gives Claude access to your Cloudflare account, which includes the database holding your financial data.
+- **Claude app:** add Cloudflare's connector (`https://mcp.cloudflare.com/mcp`) and ask Claude to update your Worker. This gives Claude access to your Cloudflare account, which includes the database holding your financial data.
 
 ## Optional settings
 
